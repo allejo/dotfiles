@@ -1,6 +1,4 @@
-# https://apple.stackexchange.com/a/478217
-alias bzfs='$(mdfind -name BZFlag -onlyin /Applications 2>&1 | grep -v UserQueryParser)/Contents/MacOS/bzfs'
-alias dev='cd $HOME/Development'
+alias bzfs='$(find /Applications -name "BZFlag*" -maxdepth 1 -type d || exit 1)/Contents/MacOS/bzfs'
 alias cls='cd; clear'
 alias epoch='date +%s'
 alias isodate='date +"%Y-%m-%dT%H:%M:%S%z"'
@@ -9,7 +7,6 @@ alias kubectlns='kubectl config set-context --current --namespace '
 alias noHistory='unset HISTFILE'
 alias nr='npm run'
 alias openports='lsof -P -iTCP -sTCP:LISTEN'
-alias phpb='php -n -d date.timezone="America/Los_Angeles" -d memory_limit=-1'
 alias rld='exec $SHELL'
 alias restartBT="blueutil --power 0; sleep 2; blueutil --power 1"
 alias sha1='openssl sha1'
@@ -19,6 +16,7 @@ alias unquarantine='xattr -d com.apple.quarantine'
 alias vhide='chflags hidden'
 alias vunhide='chflags nohidden'
 alias yadm-edit="yadm list -a  | sed 's/ /\\\\ /g' | xargs subl"
+alias yadm-p='yadm -Y ~/.config/yadm-private --yadm-data ~/.local/share/yadm-private'
 alias yt-mp3='yt-dlp --audio-quality 0 --extract-audio --audio-format mp3'
 
 alias hideDesktop='defaults write com.apple.finder CreateDesktop -bool false; killall Finder'
