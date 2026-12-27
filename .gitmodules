@@ -8,3 +8,6 @@
 [submodule ".local/source/git-extras"]
 	path = .local/source/git-extras
 	url = https://github.com/tj/git-extras.git
+[submodule ".local/source/yadm"]
+	path = .local/source/yadm
+	url = https://github.com/yadm-dev/yadm.git
