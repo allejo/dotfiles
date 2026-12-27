@@ -1,4 +1,3 @@
-# Certain tools use this file for determining the PATH for the user, so
-# store PATH modifications here instead of .zshrc.
+# This file is sourced by zsh for login shells. It is not sourced for interactive shells.
 
-source $HOME/.commonprofile
+source "$HOME/.commonprofile"

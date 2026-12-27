@@ -1,0 +1,10 @@
+[submodule ".anyenv"]
+	path = .anyenv
+	url = https://github.com/riywo/anyenv.git
+[submodule ".local/source/zsh-autopair"]
+	path = .local/source/zsh-autopair
+	url = https://github.com/hlissner/zsh-autopair.git
+	branch = master
+[submodule ".local/source/git-extras"]
+	path = .local/source/git-extras
+	url = https://github.com/tj/git-extras.git

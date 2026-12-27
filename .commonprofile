@@ -1,15 +1,26 @@
-# Certain tools use this file for determining the PATH for the user, so
-# store PATH modifications here instead of .zshrc.
+# For my dotfiles to support both Bash and ZSH shells, I use this file as a common profile for both shells.
+# This file is sourced by .bash_profile and .zprofile.
 
-export PATH="/usr/local/sbin:$PATH"
-export PATH="/opt/homebrew/bin:$PATH"
-export PATH="/opt/homebrew/sbin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
-export PATH="$HOME/.dotnet/tools:$PATH"
-export PATH="$HOME/.anyenv/bin:$PATH"
-export PATH="$HOME/.symfony5/bin:$PATH"
-export PATH="$HOME/.mampenv/bin:$PATH"
-export PATH="$HOME/.cargo/bin:$PATH"
-export PATH="$HOME/.opencode/bin:$PATH"
+_addToPath() {
+  if [[ -d "$1" && ":$PATH:" != *":$1:"* ]]; then
+    PATH="$1:$PATH"
+  fi
+}
 
-eval "$(anyenv init -)"
+_cmdExists() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+_addToPath "/usr/local/sbin"
+_addToPath "/opt/homebrew/bin"
+_addToPath "/opt/homebrew/sbin"
+_addToPath "$HOME/.local/bin"
+_addToPath "$HOME/.anyenv/bin"
+_addToPath "$HOME/.cargo/bin"
+_addToPath "$HOME/.dotnet/tools"
+_addToPath "$HOME/.opencode/bin"
+_addToPath "$HOME/.stripe/bin:$PATH"
+_addToPath "$HOME/Library/Application Support/io.yerd.Yerd/bin"
+
+if _cmdExists anyenv; then eval "$(anyenv init -)"; fi
+if _cmdExists yerd; then export PHPRC="$HOME/Library/Application Support/io.yerd.Yerd/php-cli.ini"; fi

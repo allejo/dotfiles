@@ -1,9 +1,10 @@
 # use separate file for username / github token / etc
 [include]
 	path = ~/.gitconfig.local
+	path = ~/.gitconfig.out
 
 [includeIf "gitdir:~/.local/share/yadm/repo.git"]
-  path = .config/yadm/config
+	path = ~/.config/yadm/config
 
 [core]
 	excludesfile = ~/.gitignore
@@ -29,9 +30,6 @@
 
 [commit]
 	template = ~/.gitmessage
-
-[credential]
-	helper = osxkeychain
 
 [alias]
 	a = add
@@ -69,7 +67,6 @@
 	# Mistake related aliases
 	clear-changes = checkout -- .
 	unstage = reset HEAD --
-	undo = reset --soft HEAD^
 	amend = commit --amend
 	amendne = commit --amend --no-edit
 	fix = commit --fixup
@@ -87,6 +84,13 @@
 	whoami = config user.email
 
 	# Usage: `git change-commits GIT_AUTHOR_NAME "old name" "new name"`
+	# Values:
+	# - GIT_AUTHOR_NAME
+	# - GIT_AUTHOR_EMAIL
+	# - GIT_AUTHOR_DATE
+	# - GIT_COMMITTER_NAME
+	# - GIT_COMMITTER_EMAIL
+	# - GIT_COMMITTER_DATE
 	change-commits = "!f() { VAR=$1; OLD=$2; NEW=$3; shift 3; git filter-branch --env-filter \"if [[ \\\"$`echo $VAR`\\\" = '$OLD' ]]; then export $VAR='$NEW'; fi\" $@; }; f"
 
 [tag]
@@ -123,6 +127,8 @@
 [advice]
 	detachedHead = false
 
+# Beyond Compare
+#   https://www.scootersoftware.com/download
 [diff]
 	tool = bc
 
@@ -131,3 +137,10 @@
 
 [difftool "bc"]
 	prompt = false
+
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential

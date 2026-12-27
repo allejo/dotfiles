@@ -9,8 +9,12 @@
 export ZSH="$HOME/.oh-my-zsh"
 
 # Setup terminal tools
-source ~/.zsh-autopair/autopair.zsh
+source "$HOME/.local/source/git-extras/etc/git-extras-completion.zsh" 2>/dev/null || :
+source "$HOME/.orbstack/shell/init.zsh" 2>/dev/null || :
+source "$HOME/.local/source/zsh-autopair/autopair.zsh"
 autopair-init
+
+ZSH_CUSTOM="$HOME/.config/zsh/custom"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,

@@ -1,38 +1,24 @@
 #!/bin/bash
 
-cd "$HOME"
+cd "$HOME" || exit 1
 yadm submodule update --recursive --init
 
-# permissions
-mkdir -p ~/.cache ~/.config
-chmod 700 ~/.cache ~/.config
+mkdir -p "$HOME/.cache" "$HOME/.config"
+chmod 700 "$HOME/.cache" "$HOME/.config"
 
-chflags hidden ~/README.md
+[[ $OSTYPE == darwin* ]] && chflags hidden "$HOME/README.md"
 
 # anyenv Setup
-if [[ ! -d ~/.anyenv ]]; then
-  git clone https://github.com/anyenv/anyenv ~/.anyenv
-  anyenv install --init
-fi
+[[ -d "$HOME/.config/anyenv/anyenv-install" ]] || anyenv install --init
+[[ -d "$HOME/.anyenv/plugins/anyenv-update" ]] ||
+  git clone https://github.com/znz/anyenv-update.git "$HOME/.anyenv/plugins/anyenv-update"
 
-if [[ ! -d ~/.anyenv/plugins/anyenv-update ]]; then
-  mkdir -p $(anyenv root)/plugins
-  git clone https://github.com/znz/anyenv-update.git $(anyenv root)/plugins/anyenv-update
-fi
+# oh-my-zsh
+[[ -f "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]] ||
+  git clone https://github.com/ohmyzsh/ohmyzsh "$HOME/.oh-my-zsh"
 
-# quote autopair
-if [[ ! -d ~/.zsh-autopair ]]; then
-  git clone https://github.com/hlissner/zsh-autopair ~/.zsh-autopair
-fi
+# git-extras
+make -C "$HOME/.local/source/git-extras" install PREFIX="$HOME/.local"
 
-# install oh-my-zsh if it's not setup
-if [[ ! -f ~/.oh-my-zsh/oh-my-zsh.sh ]]; then
-  mkdir -p .oh-my-zsh-themes/
-  cp .oh-my-zsh/themes/* .oh-my-zsh-themes/
-  rm -rf .oh-my-zsh/
-  RUNZSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-  cp .oh-my-zsh-themes/* .oh-my-zsh/themes/
-  rm -rf .oh-my-zsh-themes/
-fi
-
+# create yadm templates
 yadm alt
