@@ -1,3 +1,6 @@
+# For my dotfiles to support both Bash and ZSH shells, I use this file as the common set of aliases for both shells.
+# This file is sourced by .bashrc and .zshrc.
+
 alias bzfs='$(find /Applications -name "BZFlag*" -maxdepth 1 -type d || exit 1)/Contents/MacOS/bzfs'
 alias cls='cd; clear'
 alias epoch='date +%s'

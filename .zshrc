@@ -3,7 +3,7 @@
 
 # Custom Aliases
 [[ -s "$HOME/.zsh_aliases.local" ]] && source "$HOME/.zsh_aliases.local"
-[[ -s "$HOME/.zsh_aliases" ]] && source "$HOME/.zsh_aliases"
+[[ -s "$HOME/.commonaliases" ]] && source "$HOME/.commonaliases"
 
 # Custom environment variables that should be available
 export ZSH="$HOME/.oh-my-zsh"

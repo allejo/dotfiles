@@ -4,7 +4,7 @@ Dotfiles managed with [`yadm`](https://yadm.io). The yadm worktree is `$HOME`, s
 maps to the same path in your home directory.
 
 Secrets and per-machine settings stay untracked. The tracked configs source files that you keep out of git:
-`.zshrc.local`, `.zsh_aliases.local`, `~/.gitconfig.local`, `~/.gitconfig.out`.
+`.zshrc.local`, `.bashrc.local`, `.zsh_aliases.local`, `.bash_aliases.local`, `~/.gitconfig.local`, `~/.gitconfig.out`.
 
 ## Setup
 
@@ -66,8 +66,10 @@ brew bundle --file ~/Documents/Configs.macOS/Brewfile-Work
 
 | Path | Contents |
 | --- | --- |
-| `.zshrc`, `.zprofile`, `.zsh_aliases` | zsh startup; `.zshrc` sources the `.local` overrides, then `.zsh_aliases`, git-extras completion, zsh-autopair and oh-my-zsh |
-| `.commonprofile` | `PATH` entries (`homebrew`, `~/.local/bin`, `~/.anyenv/bin`) and `anyenv` init. Sourced by `.zprofile`, not by `.zshrc` |
+| `.zshrc`, `.zprofile` | zsh startup; `.zshrc` sources the `.local` overrides, then `.commonaliases`, git-extras completion, zsh-autopair and oh-my-zsh |
+| `.bash_profile`, `.bashrc` | bash startup; `.bash_profile` sources `.commonprofile` and then `.bashrc`, which sources the `.local` overrides, `.commonaliases` and OrbStack, and sets the history options |
+| `.commonprofile` | `PATH` entries (`homebrew`, `~/.local/bin`, `~/.anyenv/bin`) and `anyenv` init. Sourced by `.zprofile` and `.bash_profile`, not by `.zshrc` or `.bashrc` |
+| `.commonaliases` | aliases shared by both shells, e.g. `git` with auto `status`. Sourced by `.zshrc` and `.bashrc` |
 | `.gitconfig`, `.gitignore`, `.gitattributes`, `.gitmessage` | git config, includes `~/.gitconfig.local` and `~/.gitconfig.out`, plist diff driver, commit template |
 | `.config/yadm/` | `bootstrap`, `config` (git settings for the yadm repo), `hooks/post_pull`, `ignore` (excludes file) |
 | `.config/zsh/custom/` | `ZSH_CUSTOM` directory, holds the `allejo` theme |
