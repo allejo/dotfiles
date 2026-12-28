@@ -19,7 +19,7 @@ _addToPath "$HOME/.anyenv/bin"
 _addToPath "$HOME/.cargo/bin"
 _addToPath "$HOME/.dotnet/tools"
 _addToPath "$HOME/.opencode/bin"
-_addToPath "$HOME/.stripe/bin:$PATH"
+_addToPath "$HOME/.stripe/bin"
 _addToPath "$HOME/Library/Application Support/io.yerd.Yerd/bin"
 
 if _cmdExists anyenv; then eval "$(anyenv init -)"; fi
