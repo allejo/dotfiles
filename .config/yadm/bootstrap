@@ -6,7 +6,10 @@ yadm submodule update --recursive --init
 mkdir -p "$HOME/.cache" "$HOME/.config"
 chmod 700 "$HOME/.cache" "$HOME/.config"
 
-[[ $OSTYPE == darwin* ]] && chflags hidden "$HOME/README.md"
+if [[ $OSTYPE == darwin* ]]; then
+    chflags hidden "$HOME/README.md"
+    chflags hidden "$HOME/setup.sh"
+fi
 
 # anyenv Setup
 [[ -d "$HOME/.config/anyenv/anyenv-install" ]] || anyenv install --init
@@ -21,4 +24,8 @@ chmod 700 "$HOME/.cache" "$HOME/.config"
 make -C "$HOME/.local/source/git-extras" install PREFIX="$HOME/.local"
 
 # create yadm templates
+if [[ -n "${YADM_CLASS:-}" ]]; then
+    yadm config local.class "$YADM_CLASS"
+fi
+
 yadm alt
