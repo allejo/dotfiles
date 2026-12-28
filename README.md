@@ -1,42 +1,121 @@
 # Please Don't Steal My API Keys
 
-I use [`yadm`](https://github.com/TheLocehiliosan/yadm) for managing my dotfiles.
+Dotfiles managed with [`yadm`](https://yadm.io). The yadm worktree is `$HOME`, so every tracked path in this repo
+maps to the same path in your home directory.
+
+Secrets and per-machine settings stay untracked. The tracked configs source files that you keep out of git:
+`.zshrc.local`, `.zsh_aliases.local`, `~/.gitconfig.local`, `~/.gitconfig.out`.
+
+## Setup
+
+### New machine
+
+`setup.sh` downloads `yadm` to a temp directory and clones this repo into `$HOME` with `--bootstrap`:
 
 ```bash
-yadm clone git@github.com:allejo/dotfiles.git
-
-# Optional (if there are conflicts/unsynced changes)
-yadm checkout "/Users/allejo/"
+bash setup.sh
 ```
 
-## Setting Things Up
+The bootstrap script (`.config/yadm/bootstrap`) runs once after cloning and does the following:
 
-I'm trying to make use of [alternative files](https://yadm.io/docs/alternates) so that I can only load up files that I need in each respective environment; e.g., don't load up my PowerShell `.ps1` config on non-Windows machines.
+- initializes git submodules
+- creates `~/.cache` and `~/.config` with mode 700
+- hides `README.md` and `setup.sh` in `$HOME` on macOS
+- runs `anyenv install --init` and clones the `anyenv-update` plugin
+- clones oh-my-zsh into `~/.oh-my-zsh`
+- installs `git-extras` into `~/.local`
+- reads `YADM_CLASS` into `yadm config local.class`, then runs `yadm alt`
+
+Export the class first so the right files are linked:
 
 ```bash
-yadm init
+export YADM_CLASS=Work   # Personal, Work or Server
+bash setup.sh
+```
 
-# Chose which files to load, what is this device to you?
+`setup.sh` deletes its temp clone, so no `yadm` is left on your `PATH`. The submodule at `.local/source/yadm` holds
+the script; run it as `~/.local/source/yadm/yadm` or install yadm with Homebrew.
+
+### Set the class later
+
+```bash
 yadm config local.class Personal
-yadm config local.class Work
-yadm config local.class Server
-
-# symlink the necessary files if they're needed
 yadm alt
 ```
 
-## Committing Changes
-
-To push changes of my dotfiles, [use `yadm` as if it were git](https://github.com/yadm-dev/yadm#a-very-quick-tour).
+### Refresh an existing machine
 
 ```bash
-# Add files/changes
-yadm add .dotfile
+cd "$HOME"
+yadm pull
+yadm submodule update --recursive --init
+yadm alt
+```
+
+`yadm pull` triggers `.config/yadm/hooks/post_pull`, which reruns `yadm alt`.
+
+### Homebrew
+
+Bootstrap does not install Homebrew and does not read the Brewfiles. Apply the one for your class yourself:
+
+```bash
+brew bundle --file ~/Documents/Configs.macOS/Brewfile-Work
+```
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `.zshrc`, `.zprofile`, `.zsh_aliases` | zsh startup; `.zshrc` sources the `.local` overrides, then `.zsh_aliases`, git-extras completion, zsh-autopair and oh-my-zsh |
+| `.commonprofile` | `PATH` entries (`homebrew`, `~/.local/bin`, `~/.anyenv/bin`) and `anyenv` init. Sourced by `.zprofile`, not by `.zshrc` |
+| `.gitconfig`, `.gitignore`, `.gitattributes`, `.gitmessage` | git config, includes `~/.gitconfig.local` and `~/.gitconfig.out`, plist diff driver, commit template |
+| `.config/yadm/` | `bootstrap`, `config` (git settings for the yadm repo), `hooks/post_pull`, `ignore` (excludes file) |
+| `.config/zsh/custom/` | `ZSH_CUSTOM` directory, holds the `allejo` theme |
+| `.config/borders`, `.config/gh`, `.config/raycast` | JankyBorders, GitHub CLI, Raycast script commands |
+| `.local/source/` | vendored tools as submodules: `yadm`, `git-extras`, `zsh-autopair` |
+| `.local/bin/` | on `PATH` through `.commonprofile` |
+| `.anyenv` | anyenv submodule, version managers install under it |
+| `Documents/Configs.macOS/` | Brewfile per class, BetterTouchTool preset, iTerm2 settings |
+| `Documents/Configs.Windows/` | AutoHotkey config, Synergy config, PowerShell profile |
+| `Library/Application Support/` | Sublime Text and Sublime Merge user packages |
+| `setup.sh`, `README.md` | repo files, hidden in `$HOME` by bootstrap |
+
+## Alternative files
+
+A trailing `##conditions` in a file name marks it as a yadm alternate. `yadm alt` links the file to the same path
+without the suffix when every condition matches the current host, and skips it otherwise.
+
+| Suffix | Matches |
+| --- | --- |
+| `##os.Darwin`, `##os.MinGW` | operating system, from `uname -s` |
+| `##class.Work`, `##class.Personal` | value of `yadm config local.class` |
+| `##template` | runs the file through the yadm template engine |
+
+Conditions combine with commas. `.aerospace.toml##template,os.Darwin` becomes `~/.aerospace.toml` on macOS only, so
+that generated file is listed in `.config/yadm/ignore` to keep it out of git.
+
+`.config/yadm/config` sets `yadm.auto-alt = false`. Run `yadm alt` by hand after you edit or add an alternate.
+
+## Committing changes
+
+Treat `yadm` like git in the directory that holds your home files:
+
+```bash
+yadm status
+yadm add .zshrc
 yadm commit
 yadm push
 ```
 
-## Who is this README for?
+Submodule work needs two commits: commit inside `.local/source/<tool>`, then commit the updated pointer with
+`yadm add .local/source/<tool>`.
 
-- Me. Cuz I don't remember things.
-- Anyone who wants to do something similar to what I did
+`.config/yadm/config` turns off `commit.gpgsign` for this repo.
+
+## Private dotfiles
+
+The `yadm-p` alias points yadm at a second repo, keeping proprietary files out of this one:
+
+```bash
+alias yadm-p='yadm -Y ~/.config/yadm-private --yadm-data ~/.local/share/yadm-private'
+```
