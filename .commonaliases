@@ -1,50 +1,74 @@
 # For my dotfiles to support both Bash and ZSH shells, I use this file as the common set of aliases for both shells.
 # This file is sourced by .bashrc and .zshrc.
 
-alias bzfs='$(find /Applications -name "BZFlag*" -maxdepth 1 -type d || exit 1)/Contents/MacOS/bzfs'
+# ================
+# Helper Functions
+# ================
+
+# taken from http://stackoverflow.com/a/8574392/4647743
+function _elementInArray() {
+  local e
+  for e in "${@:2}"; do [[ "$e" == "$1" ]] && return 0; done
+  return 1
+}
+
+# ==============
+# Common Aliases
+# ==============
+
+# macOS-specific aliases
+if [[ $OSTYPE == darwin* ]]; then
+    alias bzfs='$(find /Applications -name "BZFlag*" -maxdepth 1 -type d || exit 1)/Contents/MacOS/bzfs'
+    alias flushdns='sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder'
+    alias restartBT="blueutil --power 0; sleep 2; blueutil --power 1"
+    alias unquarantine='xattr -d com.apple.quarantine'
+
+    # Finder utilities
+    alias vhide='chflags hidden'
+    alias vunhide='chflags nohidden'
+
+    # Presentation Settings
+    alias hideDesktop='defaults write com.apple.finder CreateDesktop -bool false; killall Finder'
+    alias showDesktop='defaults write com.apple.finder CreateDesktop -bool true; killall Finder'
+
+    # GlobalProtect VPN
+    #   https://joshcurry.co.uk/posts/how-to-quit-globalprotect-mac/
+    alias gpkill='launchctl unload /Library/LaunchAgents/com.paloaltonetworks.gp.pangp*'
+    alias gpstart='launchctl load /Library/LaunchAgents/com.paloaltonetworks.gp.pangp*'
+fi
+
 alias cls='cd; clear'
 alias epoch='date +%s'
 alias isodate='date +"%Y-%m-%dT%H:%M:%S%z"'
-alias flushdns='sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder'
 alias noHistory='unset HISTFILE'
 alias nr='npm run'
 alias openports='lsof -P -iTCP -sTCP:LISTEN'
 alias rld='exec $SHELL'
-alias restartBT="blueutil --power 0; sleep 2; blueutil --power 1"
 alias sha1='openssl sha1'
 alias sha256='openssl dgst -sha256'
 alias tree='find . | sed -e "s/[^-][^\/]*\//  |/g" -e "s/|\([^ ]\)/|-\1/"'
-alias unquarantine='xattr -d com.apple.quarantine'
-alias vhide='chflags hidden'
-alias vunhide='chflags nohidden'
 alias yadm-edit="yadm list -a  | sed 's/ /\\\\ /g' | xargs zed"
 alias yadm-p='yadm -Y ~/.config/yadm-private --yadm-data ~/.local/share/yadm-private'
 alias yt-mp3='yt-dlp --audio-quality 0 --extract-audio --audio-format mp3'
 
-alias hideDesktop='defaults write com.apple.finder CreateDesktop -bool false; killall Finder'
-alias showDesktop='defaults write com.apple.finder CreateDesktop -bool true; killall Finder'
-
 function mkfile() {
-  # mkfile path/that/does/not/exist/file.txt
+    # Usage:
+    #   mkfile <path/that/does/not/exist/file.txt> [<path/to/other-file.txt> ...]
 
-  for arg in "$@"; do
-    mkdir -p "$(dirname "$arg")" && touch "$arg";
-  done
+    for arg in "$@"; do
+        mkdir -p "$(dirname "$arg")" && touch "$arg";
+    done
 }
 
-# https://joshcurry.co.uk/posts/how-to-quit-globalprotect-mac/
-alias gpkill='launchctl unload /Library/LaunchAgents/com.paloaltonetworks.gp.pangp*'
-alias gpstart='launchctl load /Library/LaunchAgents/com.paloaltonetworks.gp.pangp*'
-
-#
-# Git Aliasing
-#
+# =============
+# Git Utilities
+# =============
 
 alias got='git'
 alias gut='git'
 
-# https://gist.github.com/oshybystyi/475ee7768efc03727f21
-# default list of git commands `git status` is running after
+# Default list of git commands `git status` is running after
+#   https://gist.github.com/oshybystyi/475ee7768efc03727f21
 gitPreAutoStatusCommands=(
     'add'
     'a'
@@ -59,13 +83,6 @@ gitPreAutoStatusCommands=(
     'restore'
     'unstage'
 )
-
-# taken from http://stackoverflow.com/a/8574392/4647743
-function _elementInArray() {
-  local e
-  for e in "${@:2}"; do [[ "$e" == "$1" ]] && return 0; done
-  return 1
-}
 
 function git() {
     command git "$@"
